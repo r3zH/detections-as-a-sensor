@@ -1,0 +1,40 @@
+# A small, provider-agnostic catalogue of cloud techniques the program cares
+# about (IDs reference MITRE ATT&CK). `indicators` are CloudTrail eventNames that
+# evidence the technique, used to find collection gaps: techniques seen in traffic
+# but not truly detected become Priority Intelligence Requirements (PIRs).
+- id: T1087.004
+  name: Cloud Account Discovery
+  tactic: Discovery
+  indicators: [ListUsers, ListRoles, GetAccountAuthorizationDetails, ListAccessKeys, ListPolicies]
+- id: T1530
+  name: Data from Cloud Storage
+  tactic: Collection
+  indicators: [ListBuckets, GetBucketAcl, GetBucketPolicy, GetObject]
+- id: T1496
+  name: Resource Hijacking
+  tactic: Impact
+  indicators: [RunInstances, CreateFleet, RequestSpotInstances]
+- id: T1562.008
+  name: Disable Cloud Logs
+  tactic: Defense Evasion
+  indicators: [StopLogging, DeleteTrail, UpdateTrail]
+- id: T1098
+  name: Account Manipulation
+  tactic: Persistence
+  indicators: [CreateAccessKey, CreateUser, AttachUserPolicy, PutUserPolicy, CreateLoginProfile]
+- id: T1552.004
+  name: Unsecured Credentials - Private Keys
+  tactic: Credential Access
+  indicators: [GetPasswordData]
+- id: T1552.001
+  name: Credentials In Files
+  tactic: Credential Access
+  indicators: [GetSecretValue, BatchGetSecretValue]
+- id: T1537
+  name: Transfer Data to Cloud Account
+  tactic: Exfiltration
+  indicators: [ModifySnapshotAttribute, ModifyImageAttribute]
+- id: T1078.004
+  name: Valid Accounts - Cloud Accounts
+  tactic: Initial Access
+  indicators: [ConsoleLogin, GetCallerIdentity]

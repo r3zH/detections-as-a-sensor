@@ -1,0 +1,20 @@
+title: AWS CloudTrail Logging Tampering
+id: cloudtrail-tamper
+status: stable
+description: Stopping, deleting, or reconfiguring CloudTrail to impair logging.
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventSource: cloudtrail.amazonaws.com
+        eventName:
+            - StopLogging
+            - DeleteTrail
+            - UpdateTrail
+            - PutEventSelectors
+    condition: selection
+level: high
+tags:
+    - attack.defense_evasion
+    - attack.t1562.008

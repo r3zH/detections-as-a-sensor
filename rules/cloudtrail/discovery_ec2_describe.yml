@@ -1,0 +1,16 @@
+title: AWS EC2 Describe Reconnaissance
+id: ec2-describe-recon
+status: experimental
+description: EC2 Describe* API calls. Extremely common in normal operations, used here to illustrate a noisy, low-fidelity rule.
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventSource: ec2.amazonaws.com
+        eventName|startswith: Describe
+    condition: selection
+level: informational
+tags:
+    - attack.discovery
+    - attack.t1580

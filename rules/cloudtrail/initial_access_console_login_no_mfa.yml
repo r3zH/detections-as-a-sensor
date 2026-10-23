@@ -1,0 +1,16 @@
+title: AWS Console Login Without MFA
+id: console-login-no-mfa
+status: experimental
+description: Interactive console sign-in where MFA was not used.
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventName: ConsoleLogin
+        additionalEventData.MFAUsed: 'No'
+    condition: selection
+level: low
+tags:
+    - attack.initial_access
+    - attack.t1078.004

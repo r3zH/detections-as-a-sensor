@@ -1,0 +1,19 @@
+title: AWS S3 Bucket Enumeration
+id: s3-bucket-recon
+status: experimental
+description: Listing buckets and reading bucket ACLs/policies, typical storage reconnaissance before data access.
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventSource: s3.amazonaws.com
+        eventName:
+            - ListBuckets
+            - GetBucketAcl
+            - GetBucketPolicy
+    condition: selection
+level: medium
+tags:
+    - attack.collection
+    - attack.t1530

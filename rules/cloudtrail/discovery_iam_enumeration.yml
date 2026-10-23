@@ -1,0 +1,21 @@
+title: AWS IAM Account Enumeration
+id: iam-enumeration
+status: experimental
+description: Enumeration of IAM principals and account authorization details, typical of recon after credential theft.
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventSource: iam.amazonaws.com
+        eventName:
+            - GetAccountAuthorizationDetails
+            - ListUsers
+            - ListRoles
+            - ListAccessKeys
+            - ListPolicies
+    condition: selection
+level: medium
+tags:
+    - attack.discovery
+    - attack.t1087.004

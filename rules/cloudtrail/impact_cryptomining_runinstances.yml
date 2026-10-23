@@ -1,0 +1,21 @@
+title: AWS EC2 Large GPU Instance Launch
+id: cryptomining-runinstances
+status: experimental
+description: Launch of large GPU instance types, commonly associated with cryptomining resource abuse.
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventSource: ec2.amazonaws.com
+        eventName: RunInstances
+        requestParameters.instanceType|startswith:
+            - p3.
+            - p4d.
+            - g5.
+            - p5.
+    condition: selection
+level: high
+tags:
+    - attack.impact
+    - attack.t1496

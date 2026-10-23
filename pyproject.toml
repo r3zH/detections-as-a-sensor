@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "detections-as-a-sensor"
+version = "0.1.0"
+description = "Run the intelligence cycle backwards: mine detection outcomes as a CTI source. Reference implementation for the FIRST CTI talk 'Detections as a Sensor'."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Rezaul Hasnath" }]
+keywords = ["cti", "detection-engineering", "sigma", "cloudtrail", "threat-intelligence"]
+dependencies = [
+    "pyyaml>=6.0",
+    "pandas>=2.0",
+    "networkx>=3.0",
+]
+
+[project.optional-dependencies]
+notebook = ["matplotlib>=3.7", "jupyter>=1.0"]
+dev = ["pytest>=7.0"]
+
+[project.scripts]
+das = "das.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["das*"]

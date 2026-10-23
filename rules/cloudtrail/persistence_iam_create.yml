@@ -1,0 +1,19 @@
+title: AWS IAM Persistence Primitive Created
+id: iam-persistence
+status: experimental
+description: Creation of IAM users, access keys, or login profiles, a common cloud persistence foothold.
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventSource: iam.amazonaws.com
+        eventName:
+            - CreateAccessKey
+            - CreateUser
+            - CreateLoginProfile
+    condition: selection
+level: medium
+tags:
+    - attack.persistence
+    - attack.t1098

@@ -1,0 +1,43 @@
+# Sidecar metadata the detection pipeline rarely records but the inverted loop
+# needs: which intel SOURCE each rule came from, its ATT&CK mapping, and when it
+# was deployed. Source names are deliberately neutral (no real vendor is named).
+iam-enumeration:
+    source: Feed-A
+    deployed: '2025-06-01'
+    attack: { id: T1087.004, name: Cloud Account Discovery, tactic: Discovery }
+secrets-access:
+    source: Feed-B
+    deployed: '2025-07-15'
+    attack: { id: T1552.001, name: Credentials In Files, tactic: Credential Access }
+s3-bucket-recon:
+    source: Feed-A
+    deployed: '2025-06-01'
+    attack: { id: T1530, name: Data from Cloud Storage, tactic: Collection }
+cryptomining-runinstances:
+    source: Internal-PurpleTeam
+    deployed: '2025-05-10'
+    attack: { id: T1496, name: Resource Hijacking, tactic: Impact }
+cloudtrail-tamper:
+    source: Internal-PurpleTeam
+    deployed: '2025-05-10'
+    attack: { id: T1562.008, name: Disable Cloud Logs, tactic: Defense Evasion }
+iam-persistence:
+    source: Feed-B
+    deployed: '2025-07-15'
+    attack: { id: T1098, name: Account Manipulation, tactic: Persistence }
+console-login-no-mfa:
+    source: OSINT
+    deployed: '2025-08-01'
+    attack: { id: T1078.004, name: Valid Accounts - Cloud, tactic: Initial Access }
+sts-getcalleridentity:
+    source: Feed-C
+    deployed: '2025-09-01'
+    attack: { id: T1078.004, name: Valid Accounts - Cloud, tactic: Credential Access }
+ec2-describe-recon:
+    source: Feed-C
+    deployed: '2025-09-01'
+    attack: { id: T1580, name: Cloud Infrastructure Discovery, tactic: Discovery }
+iam-privesc-policy:
+    source: Feed-B
+    deployed: '2025-07-20'
+    attack: { id: T1098, name: Account Manipulation, tactic: Privilege Escalation }

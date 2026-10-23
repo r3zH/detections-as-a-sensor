@@ -1,0 +1,10 @@
+# Core (required to run the pipeline). All community / open-source, no vendor SDKs.
+pyyaml>=6.0
+pandas>=2.0
+networkx>=3.0
+
+# Notebook + charts (optional)
+matplotlib>=3.7
+
+# Tests (optional)
+pytest>=7.0
