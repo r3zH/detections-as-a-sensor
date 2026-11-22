@@ -65,7 +65,9 @@ def make_event(
     """Assemble one CloudTrail record. Field names are the native CloudTrail
     keys, which is exactly what Sigma CloudTrail rules match against."""
     region = region or rng.choice(REGIONS_NORMAL)
-    access_key = access_key or ("AKIA" + ("%016X" % rng.getrandbits(64))[:16])
+    access_key = access_key or (
+        "SYNTHETICKEY" + ("%016X" % rng.getrandbits(64))[:16]
+    )
     arn = f"arn:aws:iam::{acct}:user/{user_name}"
     identity = {
         "type": identity_type,
@@ -110,7 +112,7 @@ def harvester_campaign(rng: random.Random, start: datetime, acct: str,
     `post_drift` switches the resource-abuse step to an uncovered API, which
     makes the cryptomining rule quietly stop firing (rule decay)."""
     ip = rng.choice(ATTACKER_IPS)
-    key = "AKIA" + ("%016X" % rng.getrandbits(64))[:16]
+    key = "SYNTHETICKEY" + ("%016X" % rng.getrandbits(64))[:16]
     user = f"leaked-dev-key-{rng.randint(1, 9)}"
     t = start
     out: list[tuple[dict, dict]] = []

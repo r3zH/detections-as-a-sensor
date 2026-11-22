@@ -11,8 +11,11 @@ rules**: the synthetic CloudTrail corpus (`data/corpus/`) and the example Sigma-
 | PyYAML | MIT | Parse Sigma rules and config |
 | pandas | BSD-3-Clause | Tabular analysis |
 | networkx | BSD-3-Clause | Co-occurrence / attack-path graph |
-| matplotlib (optional) | PSF/BSD-style | Notebook charts |
+| matplotlib (optional) | Python Software Foundation License | Notebook charts |
 | pytest (optional) | MIT | Tests |
+| Markdown (optional `paper` extra) | BSD-3-Clause | Convert paper Markdown to HTML |
+| xhtml2pdf (optional `paper` extra) | Apache-2.0 | Render the companion paper PDF |
+| Anthropic Python SDK (optional `llm` extra) | MIT | Optional Claude adapter only |
 
 ## Standards and optional external references (not bundled)
 
@@ -23,9 +26,8 @@ rules**: the synthetic CloudTrail corpus (`data/corpus/`) and the example Sigma-
 - **MITRE ATT&CK** — technique IDs (e.g. T1530, T1562) used in `rules/cloudtrail/rules_meta.yml`
   and `das/analysis/technique_catalog.yml` reference the ATT&CK knowledge base
   (© The MITRE Corporation; ATT&CK is made available for use free of charge).
-- **Stratus Red Team** and other open-source cloud attack-emulation tools are mentioned in the
-  README only as optional ways to generate *real* telemetry in your own account. None is
-  required, bundled, or endorsed.
+- **Stratus Red Team** is referenced in the optional data-fetch script as one way to generate
+  *real* telemetry in your own account. It is not required, bundled, or endorsed.
 
 ## Vendor neutrality
 

@@ -39,16 +39,29 @@ class Outcome:
 
 
 def _session_key(event: dict, label: dict | None) -> str:
-    if label and label.get("campaign_id"):
-        return label["campaign_id"]
+    """Best-effort observable session key.
+
+    Campaign labels remain evaluation-only metadata. They must never become
+    the grouping key used by campaign/clustering analysis.
+    """
+    ident = event.get("userIdentity", {}) or {}
     day = event.get("eventTime", "")[:10]
-    return f"{event.get('sourceIPAddress','?')}:{day}"
+    actor = ident.get("accessKeyId") or ident.get("principalId") or ident.get("userName") or "?"
+    return (
+        f"{event.get('recipientAccountId', '?')}:"
+        f"{actor}:{event.get('sourceIPAddress', '?')}:{day}"
+    )
 
 
 def _disposition(label: dict | None) -> str:
     if label is None:
         return "UNLABELLED"
-    return "TP" if label.get("label") == "malicious" else "FP"
+    disposition = label.get("label")
+    if disposition == "malicious":
+        return "TP"
+    if disposition == "benign":
+        return "FP"
+    return "UNLABELLED"
 
 
 def run_detection(corpus: list[dict], labels: dict[str, dict] | None,

@@ -36,9 +36,11 @@ class ClaudeAdapter:
     name = "claude"
 
     def __init__(self, model: str | None = None):
-        # Default to the current flagship; override with DAS_LLM_MODEL (e.g. a
-        # cheaper model) if you want. Kept configurable, not hard-coded.
-        self.model = model or os.environ.get("DAS_LLM_MODEL", "claude-opus-5-5")
+        self.model = model or os.environ.get("DAS_LLM_MODEL")
+        if not self.model:
+            raise ValueError(
+                "Set DAS_LLM_MODEL to a model available to your Anthropic account"
+            )
 
     def summarize(self, facts: dict) -> str | None:
         import anthropic  # lazy; only needed if this adapter is selected
@@ -59,4 +61,6 @@ def get_adapter():
     choice = os.environ.get("DAS_LLM", "").lower()
     if choice == "claude":
         return ClaudeAdapter()
-    return NullAdapter()
+    if choice in {"", "null"}:
+        return NullAdapter()
+    raise ValueError(f"Unsupported DAS_LLM adapter: {choice!r}")

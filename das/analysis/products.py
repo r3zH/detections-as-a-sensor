@@ -10,7 +10,8 @@ from ..ai.llm_adapter import get_adapter
 from ..dataset import generate
 from ..detect import outcomes as outcomes_mod
 from ..detect.rules_meta import load_rules_meta
-from . import cooccurrence, drift, gaps, prevalence, source_grading
+from ..provenance import run_manifest
+from . import baseline, cooccurrence, drift, gaps, prevalence, source_grading
 
 
 def run_analysis() -> dict:
@@ -21,10 +22,11 @@ def run_analysis() -> dict:
     catalog = gaps.load_catalog()
 
     prev = prevalence.build(outcomes)
-    cooc = cooccurrence.build(outcomes)
+    cooc = cooccurrence.build(outcomes, campaign_labels=labels)
     grading = source_grading.build(outcomes, meta)
     gap = gaps.build(outcomes, corpus, labels, meta, catalog)
     dft = drift.build(outcomes, corpus, labels)
+    baseline_result = baseline.build(outcomes)
 
     adapter = get_adapter()
     campaign = ai_summarize.summarize(cooc, prev, adapter)
@@ -36,12 +38,20 @@ def run_analysis() -> dict:
             "n_outcomes": len(outcomes),
             "n_malicious_events": sum(1 for v in labels.values()
                                       if v.get("label") == "malicious"),
+            "provenance": run_manifest(
+                C.CORPUS_FILE,
+                C.LABELS_FILE,
+                C.RULES_DIR,
+                C.RULES_META_FILE,
+                settings={"analysis": "default"},
+            ),
         },
         "prevalence": prev,
         "cooccurrence": cooc,
         "source_grading": grading,
         "gaps": gap,
         "drift": dft,
+        "baseline": baseline_result,
         "campaign_summary": campaign,
     }
     return products

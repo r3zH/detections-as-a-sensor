@@ -20,9 +20,8 @@ dependencies = [
 [project.optional-dependencies]
 notebook = ["matplotlib>=3.7", "jupyter>=1.0"]
 dev = ["pytest>=7.0"]
-
-[project.scripts]
-das = "das.cli:main"
+paper = ["Markdown>=3.5", "xhtml2pdf>=0.2.15"]
+llm = ["anthropic>=0.40"]
 
 [tool.setuptools.packages.find]
 include = ["das*"]

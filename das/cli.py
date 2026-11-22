@@ -4,10 +4,12 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from pathlib import Path
 
 from . import config as C
 from .analysis import products as products_mod
 from .dataset import generate
+from .dataset.validation import validate_dataset
 from .detect import outcomes as outcomes_mod
 from .report import render as report_mod
 
@@ -62,6 +64,25 @@ def cmd_report(_args) -> int:
     return 0
 
 
+def cmd_validate(args) -> int:
+    report = validate_dataset(
+        args.data,
+        args.manifest,
+        args.labels,
+        rules_dir=args.rules_dir,
+        rules_meta_path=args.rules_meta,
+    )
+    text = json.dumps(report, indent=2)
+    if args.output:
+        output = Path(args.output)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(text)
+        print(f"[validate] wrote {output}")
+    else:
+        print(text)
+    return 0
+
+
 def cmd_run(args) -> int:
     _ensure_corpus()
     cmd_detect(args)
@@ -85,6 +106,24 @@ def main(argv: list[str] | None = None) -> int:
     ]:
         p = sub.add_parser(name, help=help_)
         p.set_defaults(func=fn)
+
+    validate = sub.add_parser(
+        "validate",
+        help="run an independent external-dataset validation",
+    )
+    validate.add_argument("--data", required=True, help="CloudTrail JSON/JSONL/gzip path")
+    validate.add_argument("--manifest", required=True, help="validation manifest JSON")
+    validate.add_argument("--labels", help="optional external JSONL labels")
+    validate.add_argument(
+        "--rules-dir", default=str(C.RULES_DIR),
+        help="directory of Sigma-subset YAML rules (default: bundled rules)",
+    )
+    validate.add_argument(
+        "--rules-meta", default=str(C.RULES_META_FILE),
+        help="rule provenance YAML file (default: bundled provenance)",
+    )
+    validate.add_argument("--output", help="optional JSON report path")
+    validate.set_defaults(func=cmd_validate)
     args = parser.parse_args(argv)
     return args.func(args)
 

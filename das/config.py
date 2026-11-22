@@ -1,5 +1,9 @@
-"""Central paths and knobs. Everything is deterministic (fixed seed) so the
-committed corpus and `das run` are reproducible byte-for-byte."""
+"""Central paths and knobs.
+
+The fixed seed makes generated events and analytical values reproducible. Run
+metadata includes timestamps and environment versions, so report files are not
+byte-for-byte identical between runs.
+"""
 from __future__ import annotations
 
 from pathlib import Path

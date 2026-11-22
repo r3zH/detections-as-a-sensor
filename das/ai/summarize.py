@@ -8,6 +8,7 @@ from __future__ import annotations
 import re
 
 _TID = re.compile(r"T\d{4}(?:\.\d{3})?")
+_IPV4 = re.compile(r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?!\d)(?!\.\d)")
 
 
 def build_facts(cooccurrence: dict, prevalence: dict) -> dict:
@@ -30,18 +31,21 @@ def deterministic_summary(facts: dict) -> str:
     pct_id = round(facts["identity_share"] * 100)
     pct_h = round(facts["harvester_share"] * 100)
     return (
-        f"The detection pipeline reconstructed {facts['n_harvester_sessions']} of "
-        f"{facts['n_sessions']} true-positive sessions as a recurring automated pattern "
-        f"({pct_h}% of sessions) that moves {chain}. Identity-centric activity accounts "
-        f"for {pct_id}% of true detections. Most prevalent techniques: {tops}. "
-        f"This is consistent with an opportunistic credential-harvesting campaign driven "
-        f"by stolen keys rather than a targeted intrusion."
+        f"The detection pipeline matched the harvester behavioural signature in "
+        f"{facts['n_harvester_sessions']} of {facts['n_sessions']} observable "
+        f"true-positive sessions ({pct_h}% of sessions), with a representative chain "
+        f"of {chain}. In this controlled synthetic corpus, identity-centric activity "
+        f"accounts for {pct_id}% of true detections. Most prevalent techniques: {tops}. "
+        f"The planted scenario is an opportunistic credential-harvesting pattern, "
+        f"not evidence of a real-world campaign."
     )
 
 
 def validate_summary(text: str, facts: dict) -> bool:
-    """Reject output that invents ATT&CK IDs or runs too long."""
+    """Reject unsupported ATT&CK IDs, raw IP addresses, or oversized output."""
     if not text or len(text) > 1200:
+        return False
+    if _IPV4.search(text):
         return False
     allowed = set(facts.get("allowed_ids", []))
     for tid in _TID.findall(text):

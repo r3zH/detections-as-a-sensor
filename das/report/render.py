@@ -20,6 +20,7 @@ def render(products: dict) -> str:
     gap = products["gaps"]
     dft = products["drift"]
     camp = products["campaign_summary"]
+    baseline = products.get("baseline")
 
     L: list[str] = []
     L.append("# Detections as a Sensor - Intelligence Report")
@@ -45,8 +46,18 @@ def render(products: dict) -> str:
     L.append("")
     t = prev["totals"]
     L.append(f"True positives: **{t['tp']}**  ·  False positives: **{t['fp']}**  ·  "
-             f"Overall precision: **{t['precision']}**  ·  "
+             f"Unlabelled outcomes: **{t['unlabelled_outcomes']}**  ·  "
+             f"Outcome precision: **{t['precision']}**  ·  "
+             f"Unique-event precision: **{t['unique_event_precision']}**  ·  "
              f"Identity-centric share of true detections: **{round(prev['identity_share']*100)}%**")
+    ci = t["outcome_precision_95ci"]
+    event_ci = t["unique_event_precision_95ci"]
+    L.append(
+        f"Outcome precision 95% CI: **[{ci['lower']}, {ci['upper']}]**  ·  "
+        f"Unique-event precision 95% CI: **[{event_ci['lower']}, {event_ci['upper']}]**"
+    )
+    if t.get("warning"):
+        L.append(f"*Sample note:* {t['warning']}")
     L.append("")
     L.append(_table(["Technique", "ID", "Tactic", "TP", "FP"],
                     [[r["name"], r["id"], r["tactic"], r["tp"], r["fp"]]
@@ -54,11 +65,15 @@ def render(products: dict) -> str:
     L.append("")
 
     # Product 2
-    L.append("## 2. Identity attack-path / campaign clustering")
+    L.append("## 2. Identity attack-path / behavioural clustering")
     L.append("")
-    L.append(f"Sessions reconstructed: **{cooc['n_sessions']}**  ·  "
+    L.append(f"Observable sessions: **{cooc['n_sessions']}**  ·  "
              f"matching the harvester signature: **{cooc['n_harvester_sessions']}** "
              f"({round(cooc['harvester_share']*100)}%).")
+    L.append("")
+    L.append("> Grouping uses observable actor, access-key, account, source-IP, "
+             "and time-window attributes only. Campaign IDs are evaluation metadata "
+             "and are never inputs to clustering.")
     L.append("")
     if cooc["representative_chain"]:
         L.append("Representative chain: **" + " -> ".join(cooc["representative_chain"]) + "**")
@@ -76,24 +91,45 @@ def render(products: dict) -> str:
     # Product 3
     L.append("## 3. Intel source grading")
     L.append("")
-    L.append(_table(["Source", "Rules", "Fires", "TP", "FP", "Precision", "Grade"],
-                    [[s["source"], s["rules_deployed"], s["fires"],
-                      s["true_positives"], s["false_positives"], s["precision"], s["grade"]]
-                     for s in grading["by_source"]]))
+    L.append("> Source grades are environment-specific rule precision, not absolute source reliability.")
+    L.append("")
+    L.append(_table(
+        ["Source", "Rules", "Fires", "TP", "FP", "Unlabelled",
+         "Precision", "95% CI", "Grade"],
+        [[
+            s["source"],
+            s["rules_deployed"],
+            s["fires"],
+            s["true_positives"],
+            s["false_positives"],
+            s["unlabelled"],
+            s["precision"],
+            f"[{s['precision_95ci']['lower']}, {s['precision_95ci']['upper']}]"
+            if s["precision_95ci"]["lower"] is not None else "N/A",
+            s["grade"],
+        ] for s in grading["by_source"]],
+    ))
     L.append("")
     silent = [f"{s['source']}: {', '.join(s['rules_silent'])}"
               for s in grading["by_source"] if s["rules_silent"]]
     if silent:
         L.append("Silent (deployed, never fired): " + "; ".join(silent))
         L.append("")
+    if baseline:
+        L.append("**Baseline control:** `" + baseline["name"] + "`")
+        L.append("")
+        L.append(baseline["description"])
+        L.append("")
 
     # Product 4
     L.append("## 4. Collection gaps -> Priority Intelligence Requirements")
     L.append("")
     if gap["pirs"]:
-        L.append(_table(["Priority", "Technique", "ID", "Tactic", "Evidence", "Reason"],
+        L.append(_table(["Priority", "Technique", "ID", "Tactic",
+                         "Unique malicious events", "Missed events", "Reason"],
                         [[p["priority"], p["technique"], p["technique_id"], p["tactic"],
-                          p["malicious_evidence"], p["reason"]] for p in gap["pirs"]]))
+                          p["malicious_evidence"], p["missed_malicious_events"], p["reason"]]
+                         for p in gap["pirs"]]))
     else:
         L.append("No gaps found against the technique catalogue.")
     L.append("")
@@ -110,6 +146,9 @@ def render(products: dict) -> str:
         L.append("")
     if dft["novel_activity"]:
         L.append("**Novel uncovered activity** (seen in malicious traffic, no rule matched):")
+        L.append("")
+    if dft.get("scope"):
+        L.append(f"*Drift scope:* {dft['scope']}.")
         L.append("")
         L.append(_table(["Event", "Malicious events"],
                         [[n["event_name"], n["malicious_events"]]

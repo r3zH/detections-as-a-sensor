@@ -1,1 +1,1 @@
-"""Synthetic, labeled CloudTrail corpus generation."""
+"""Synthetic corpus generation and independent validation utilities."""
