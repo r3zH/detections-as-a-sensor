@@ -167,18 +167,6 @@ contain account, principal, access-key, and source-IP identifiers. Do not commit
 real telemetry or publish outputs without confirming data rights and sanitising
 identifiers. The `data/external/` and `out/` paths are git-ignored by default.
 
-## Rebuild the companion paper PDF
-
-The paper source and figure appendix are in the parent directory. To regenerate
-the PDF with the same source and captions:
-
-```bash
-.venv/bin/pip install -e '.[paper]'
-make paper
-```
-
-The optional `paper` dependency group is separate from the offline analysis
-runtime dependencies.
 
 ## License
 
